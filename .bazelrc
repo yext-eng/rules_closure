@@ -1,3 +1,1 @@
 common --noenable_bzlmod
-test --proto_compiler=@com_google_protobuf//:protoc
-build --proto_compiler=@com_google_protobuf//:protoc

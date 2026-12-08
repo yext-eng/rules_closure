@@ -1,15 +1,33 @@
 # Closure Rules for Bazel for Yext internal use
 
-To build/test locally you must pass the --proto_compiler flag whihc we 
-use to speed up builds.
+## Standalone tests
 
-The .bazelrc file adds `--proto_compiler=@com_google_protobuf//:protoc` 
-automatically for you, so the following should "just work".
+Run these checks from the fork root with Bazel 7.6.1. The repository’s
+`.bazelrc` disables Bzlmod for its standalone `WORKSPACE`. The Closure JS
+protobuf rules use the fixed compiler from `@rules_closure_protoc`.
 
+```sh
+bazel test --noshow_progress \
+  //javatests/com/google/javascript/jscomp:JsCompilerTest \
+  //javatests/com/google/javascript/jscomp:JsCheckerTest \
+  //javatests/io/bazel/rules/closure/worker:WorkerTestSuite \
+  //closure/compiler/test:minification \
+  //closure/stylesheets/test:jsBinaryReferencesCssBinary_googGetCssNameCallsGetRewritten \
+  //closure/templates/test:localized_test
+
+bazel build --noshow_progress \
+  //closure/protobuf/test:bat_test_bin \
+  //closure/templates/test:person_proto
 ```
-bazel build //... 
-bazel test //...
-```
+
+For a browser smoke test, run `bazel test --noshow_progress
+//closure/templates/test:greeter_test //closure/testing/test:dom_test` on
+Linux x86_64. These tests use the legacy PhantomJS runner. Linux x86_64
+also avoids the standalone zlib 1.2.11 compile failure observed with
+Xcode 26.6. The fork’s macOS protoc download contains an x86_64 binary.
+
+Standalone Bazel 8.8.2 fails while loading the fork’s legacy `rules_proto`
+dependency, even with `--enable_workspace`.
 
 # Closure Rules for Bazel (αlpha) [![Bazel CI build status](https://badge.buildkite.com/7569410e2a2661076591897283051b6d137f35102167253fed.svg)](https://buildkite.com/bazel/closure-compiler-rules-closure-postsubmit)
 
