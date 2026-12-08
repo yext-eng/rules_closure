@@ -1,15 +1,28 @@
 # Closure Rules for Bazel for Yext internal use
 
-To build/test locally you must pass the --proto_compiler flag whihc we 
-use to speed up builds.
+## Standalone tests
 
-The .bazelrc file adds `--proto_compiler=@com_google_protobuf//:protoc` 
-automatically for you, so the following should "just work".
+Use Bazel 7.6.1 and run commands from the repository root. The fork's
+`.bazelrc` sets up `WORKSPACE` mode, and the Closure protobuf rules select
+`protoc` 3.20.3 automatically.
 
+Pick targets for the rules you changed. These examples check the Closure worker
+and build a JavaScript protobuf bundle.
+
+```sh
+bazel test //javatests/io/bazel/rules/closure/worker:WorkerTestSuite
+bazel build //closure/protobuf/test:bat_test_bin
 ```
-bazel build //... 
-bazel test //...
+
+Prefer Linux x86_64 for the PhantomJS browser tests.
+
+```sh
+bazel test //closure/templates/test:greeter_test //closure/testing/test:dom_test
 ```
+
+If Xcode 26.6 fails to compile the bundled zlib, add
+`--override_repository=zlib=/path/to/zlib` to your Bazel command. Use a local
+zlib 1.3.1 checkout with Bazel build files.
 
 # Closure Rules for Bazel (αlpha) [![Bazel CI build status](https://badge.buildkite.com/7569410e2a2661076591897283051b6d137f35102167253fed.svg)](https://buildkite.com/bazel/closure-compiler-rules-closure-postsubmit)
 
