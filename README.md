@@ -2,32 +2,27 @@
 
 ## Standalone tests
 
-Run these checks from the fork root with Bazel 7.6.1. The repository’s
-`.bazelrc` disables Bzlmod for its standalone `WORKSPACE`. The Closure JS
-protobuf rules use the fixed compiler from `@rules_closure_protoc`.
+Use Bazel 7.6.1 and run commands from the repository root. The fork's
+`.bazelrc` sets up `WORKSPACE` mode, and the Closure protobuf rules select
+`protoc` 3.20.3 automatically.
+
+Pick targets for the rules you changed. These examples check the Closure worker
+and build a JavaScript protobuf bundle.
 
 ```sh
-bazel test --noshow_progress \
-  //javatests/com/google/javascript/jscomp:JsCompilerTest \
-  //javatests/com/google/javascript/jscomp:JsCheckerTest \
-  //javatests/io/bazel/rules/closure/worker:WorkerTestSuite \
-  //closure/compiler/test:minification \
-  //closure/stylesheets/test:jsBinaryReferencesCssBinary_googGetCssNameCallsGetRewritten \
-  //closure/templates/test:localized_test
-
-bazel build --noshow_progress \
-  //closure/protobuf/test:bat_test_bin \
-  //closure/templates/test:person_proto
+bazel test //javatests/io/bazel/rules/closure/worker:WorkerTestSuite
+bazel build //closure/protobuf/test:bat_test_bin
 ```
 
-For a browser smoke test, run `bazel test --noshow_progress
-//closure/templates/test:greeter_test //closure/testing/test:dom_test` on
-Linux x86_64. These tests use the legacy PhantomJS runner. Linux x86_64
-also avoids the standalone zlib 1.2.11 compile failure observed with
-Xcode 26.6. The fork’s macOS protoc download contains an x86_64 binary.
+Prefer Linux x86_64 for the PhantomJS browser tests.
 
-Standalone Bazel 8.8.2 fails while loading the fork’s legacy `rules_proto`
-dependency, even with `--enable_workspace`.
+```sh
+bazel test //closure/templates/test:greeter_test //closure/testing/test:dom_test
+```
+
+If Xcode 26.6 fails to compile the bundled zlib, add
+`--override_repository=zlib=/path/to/zlib` to your Bazel command. Use a local
+zlib 1.3.1 checkout with Bazel build files.
 
 # Closure Rules for Bazel (αlpha) [![Bazel CI build status](https://badge.buildkite.com/7569410e2a2661076591897283051b6d137f35102167253fed.svg)](https://buildkite.com/bazel/closure-compiler-rules-closure-postsubmit)
 
